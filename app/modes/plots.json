@@ -1,0 +1,1 @@
+{"v": 1, "nom": "LES PLOTS", "ordre": 30, "moteur": "van", "effet": "plots", "boutons": {"X": {"texte": "DANS LE BUENOO", "son": "/sons/voix_PLOTS_X.mp3", "volume": 166}, "Y": {"texte": "PLOT LIFE", "son": "/sons/voix_PLOTS_Y.mp3", "volume": 272}, "Z": {"texte": "DEVINE", "son": "/sons/voix_PLOTS_Z.mp3", "volume": 200}}}

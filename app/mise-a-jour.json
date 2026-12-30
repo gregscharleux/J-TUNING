@@ -1,0 +1,253 @@
+{
+ "programme": {
+  "version": "jeux-13",
+  "fichier": "programme.bin",
+  "taille": 1371360,
+  "sha256": "c12261e8ebc94cb5b5e4c93f206cc71b03be2925b179c886f195c50285fa6b34"
+ },
+ "fichiers": [
+  {
+   "nom": "/modes/circu.json",
+   "taille": 326,
+   "sha256": "c93bc6de37b958f8813392749fcb5d901793b4ea30287a11f0fa1aa410f311a2"
+  },
+  {
+   "nom": "/modes/gta.json",
+   "taille": 414,
+   "sha256": "e3105ca7d90827167a72a9cc8092d3b5b28f48d2547a9f6c29c34113d836d593"
+  },
+  {
+   "nom": "/modes/jeux.json",
+   "taille": 73,
+   "sha256": "300c4fdb3c425324964626cd621b1dd27a75e3995194283797a5379eb9e09fa5"
+  },
+  {
+   "nom": "/modes/plots.json",
+   "taille": 322,
+   "sha256": "c9837c3b9cf712b536dd7b39e48f69ccb337334ec10bb12817b4317ea540bdfb"
+  },
+  {
+   "nom": "/modes/techno.json",
+   "taille": 322,
+   "sha256": "4daf572c2fd3b10fc126bde72ac010c7ef4c1e95efecd44cc7782719909db56f"
+  },
+  {
+   "nom": "/modes/tuning.json",
+   "taille": 319,
+   "sha256": "47b088e8b2c4454242d8aaa8fd08a9fd65bf5c6fb488e376a9a075464d092975"
+  },
+  {
+   "nom": "/sons/demarrage.mp3",
+   "taille": 20292,
+   "sha256": "b503e84376eb97ad3d9a94f8eec35503e4bf6f084353fc21d8ad4e51c8d49cc8"
+  },
+  {
+   "nom": "/sons/entree_ARTHUR.mp3",
+   "taille": 24652,
+   "sha256": "d3c8c1e4911c6c646df9e1b7590babae78f7cdcac523ce73f3f6d896719903e9"
+  },
+  {
+   "nom": "/sons/entree_AUDREY.mp3",
+   "taille": 24322,
+   "sha256": "9c3fac4afa8b14df84b9b6d8e1b8b33c0b299c2991e7d6fa560217141a88321f"
+  },
+  {
+   "nom": "/sons/entree_CAPUCHE.mp3",
+   "taille": 22306,
+   "sha256": "e32a32e99348cc9bd0b7fae6ba73383b77f60c160c68c049667b4be0db9a9565"
+  },
+  {
+   "nom": "/sons/entree_CLEO.mp3",
+   "taille": 23261,
+   "sha256": "630b69b635129705ba1ebc53a3a0bce2ea40915c3360e8f5e2cba446b1d625bc"
+  },
+  {
+   "nom": "/sons/entree_EVA.mp3",
+   "taille": 23038,
+   "sha256": "a22441ab798cbf30d0f0f65315de09af0ccebddf5dbc9b840ba8541ed26a9cfe"
+  },
+  {
+   "nom": "/sons/entree_FRANCOIS.mp3",
+   "taille": 18687,
+   "sha256": "8877e414048e39aa3cb681e684b82120d8bdd2a2694062c2b3f29422e241fefb"
+  },
+  {
+   "nom": "/sons/entree_GALI.mp3",
+   "taille": 35124,
+   "sha256": "8fef494698bd0d2b1974058c64c028ba205d92301c1e0b7027732c6e0d87c6e7"
+  },
+  {
+   "nom": "/sons/entree_GREG.mp3",
+   "taille": 25352,
+   "sha256": "b6180660878b69e44e1bc5360f95d20ecb388198104f6cc4624decffa07a1b23"
+  },
+  {
+   "nom": "/sons/entree_GUILLAUME.mp3",
+   "taille": 16854,
+   "sha256": "a2cd921916e211aeffbbf1eaf3a003a3e8d6f6093b4ed67e6c00c071863d1f9d"
+  },
+  {
+   "nom": "/sons/entree_INES.mp3",
+   "taille": 16462,
+   "sha256": "93bd9ab94fb5cf7990bc3545088373eb7f0ba49ba1181c615244bc19546fca65"
+  },
+  {
+   "nom": "/sons/entree_JULES.mp3",
+   "taille": 39886,
+   "sha256": "8f2e97088634a461af7ea378aa36a8b53520252f369d05b274187c74b5ef6c00"
+  },
+  {
+   "nom": "/sons/entree_MARION.mp3",
+   "taille": 16382,
+   "sha256": "bf0ce1ef743480d3e1bf09031dfcc00796dd989977ac1a612413e643d271de0d"
+  },
+  {
+   "nom": "/sons/entree_MAX.mp3",
+   "taille": 16743,
+   "sha256": "98254207fc30e6acb6a54bc4a31a89d672fe194809fd120fe5b49bdac7a1d67a"
+  },
+  {
+   "nom": "/sons/entree_ODILON.mp3",
+   "taille": 25308,
+   "sha256": "7d19b83a472a3916b45098168c7ac063ac0bccc0c6183e9380485d326189db1d"
+  },
+  {
+   "nom": "/sons/entree_PAUL.mp3",
+   "taille": 15784,
+   "sha256": "89b2149c5f0017b457a1baa42e78adfc97f84488562593ab23e0a58ea3e67c2b"
+  },
+  {
+   "nom": "/sons/entree_TITOU.mp3",
+   "taille": 28142,
+   "sha256": "657f5fb4bef4cbd68a7ac06d91f224a986f624dc1cc54106f4b5b4f08acfc67d"
+  },
+  {
+   "nom": "/sons/gong_GONG.son",
+   "taille": 44108,
+   "sha256": "4167633e88856e945a2ff3d4f12bf9ba7667b1b6e2955a9a42b3f9e75f2902a2"
+  },
+  {
+   "nom": "/sons/gta_A.mp3",
+   "taille": 29904,
+   "sha256": "9129db088310a35edcd7c99e5388dc11b15555b20f74e3e2a85ce6664a2af1e8"
+  },
+  {
+   "nom": "/sons/gta_C.mp3",
+   "taille": 41381,
+   "sha256": "5d3a4b710aa4a99c8e085e66248bcf2a2153d5d335ad484b99a20ff49f8e81b3"
+  },
+  {
+   "nom": "/sons/tuning_A.mp3",
+   "taille": 23947,
+   "sha256": "717919a0e749c9de08fb9ceadd28bc67fb0d7b207c517d302219963ab0f6c25a"
+  },
+  {
+   "nom": "/sons/tuning_C.mp3",
+   "taille": 21113,
+   "sha256": "75fea893d8b79504df1795d2677fbdf92fefa510a4a79bc0b0cce5aa30c8903c"
+  },
+  {
+   "nom": "/sons/van_B.mp3",
+   "taille": 30451,
+   "sha256": "65911a3a0828bfc3734ba0cead57601e7152ae917243d6395986e58c89a43b02"
+  },
+  {
+   "nom": "/sons/voix_ARTHUR.mp3",
+   "taille": 8208,
+   "sha256": "1142f709b2dbde73885324d3730e4a6210f5ed37270798f5239046f4df6665b6"
+  },
+  {
+   "nom": "/sons/voix_AUDREY.mp3",
+   "taille": 9036,
+   "sha256": "dab370439e3610ba6e86c34d5b392b31bfc47ac803ee826155df7e0efdb53e39"
+  },
+  {
+   "nom": "/sons/voix_CAPUCHE.mp3",
+   "taille": 10692,
+   "sha256": "ed77810dc6dcf27573e15e3fd4c2326807b7e2390db7fb30bef247fc7dd99c89"
+  },
+  {
+   "nom": "/sons/voix_CLEO.mp3",
+   "taille": 9216,
+   "sha256": "e99b8578c10131283497723c27c782af4e31108d09b3617bccf4c5fdfdc878be"
+  },
+  {
+   "nom": "/sons/voix_EVA.mp3",
+   "taille": 8172,
+   "sha256": "1447361f2da92f129bf76d3e4a2f3369b0f578b526d784daf8f7ca3e2ae23a28"
+  },
+  {
+   "nom": "/sons/voix_FRANCOIS.mp3",
+   "taille": 11988,
+   "sha256": "f6004d4f8e080d17ad89039726020e3bad4b635545abf46924c58bc3001af7e4"
+  },
+  {
+   "nom": "/sons/voix_GALI.mp3",
+   "taille": 7560,
+   "sha256": "66fd23af2baf7e7f21afb5efc508f6eaf639ca75d9283296a1ada029ce98a3fa"
+  },
+  {
+   "nom": "/sons/voix_GREG.mp3",
+   "taille": 7956,
+   "sha256": "f6aaf52303976dfefb198f32598c94fad07cbb69cad41a862106529f9cff8679"
+  },
+  {
+   "nom": "/sons/voix_GUILLAUME.mp3",
+   "taille": 9258,
+   "sha256": "905e3e391200e31988249f5b244e46fa60f269a9985c617d682b9b5122303345"
+  },
+  {
+   "nom": "/sons/voix_INES.mp3",
+   "taille": 10080,
+   "sha256": "1ef9e2a83b41aae7b04d746865a44de48d1ab3fc7e5dbaec78cfe63a14729ae7"
+  },
+  {
+   "nom": "/sons/voix_JULES.mp3",
+   "taille": 8316,
+   "sha256": "487293481ade0db6db789496259d8629a16aedab70fbdebe6455ce47ac15ab9f"
+  },
+  {
+   "nom": "/sons/voix_MARION.mp3",
+   "taille": 7236,
+   "sha256": "3bb004f907a0eb7ab261d9ca4504331452a12037db3857b456f538815cf0ca32"
+  },
+  {
+   "nom": "/sons/voix_MAX.mp3",
+   "taille": 9684,
+   "sha256": "65e7ea678c1c212b9552c79455be438cb5a5771af60f6c5d2ebca8c5290bcf14"
+  },
+  {
+   "nom": "/sons/voix_ODILON.mp3",
+   "taille": 8316,
+   "sha256": "2efcc6109bdef759d5145969213a86ee60517289e3ee8a78b9a6b6e6ad67f07e"
+  },
+  {
+   "nom": "/sons/voix_PAUL.mp3",
+   "taille": 6264,
+   "sha256": "6b7f82f1e29b8bad3e5239f16cd1054c24081e3fa8ae555a02b384a69136dce9"
+  },
+  {
+   "nom": "/sons/voix_PLOTS_X.mp3",
+   "taille": 11736,
+   "sha256": "999efd45383865f204ae679d21bad05c62a9376857c7c518a073800c4d8eadcc"
+  },
+  {
+   "nom": "/sons/voix_PLOTS_Y.mp3",
+   "taille": 9684,
+   "sha256": "6330b51328f41fcd636ccf820aef1ea46c1232d642efb213df845da2e947fd36"
+  },
+  {
+   "nom": "/sons/voix_PLOTS_Z.mp3",
+   "taille": 5940,
+   "sha256": "4a1421236109842e8be05011080b04abe2dbadfc5fb43b5ed8b4b80ec1deadca"
+  },
+  {
+   "nom": "/sons/voix_TITOU.mp3",
+   "taille": 8136,
+   "sha256": "49c6be56caccb25dc76b84b9420345988f2a6a986bcdb5b3df5c424ef776f82a"
+  }
+ ],
+ "retires": [
+  "/modes/maj.json"
+ ]
+}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>J TUNING, télécommande</title>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0d2b31"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css">
+</head><body>
+<div id="accueil">
+  <div id="affiche"><img id="logo" src="icon-512.png" alt="" width="512" height="512"><h1>J TUNING</h1><p id="dit" role="status">Allume le fauteuil, puis connecte-toi.</p></div>
+  <button class="p" id="connecte">Connecter le fauteuil</button>
+  <form id="code" hidden><input id="chiffres" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required aria-label="Code à 6 chiffres"><label class="oui"><span>Retenir ce téléphone</span><input type="checkbox" id="retient" checked></label><button class="p">Entrer</button></form>
+</div>
+
+<div id="app" hidden>
+<main id="v-piloter">
+  <div id="scene"><div class="tete"><h1 id="mode"></h1><span id="bpm"></span><button id="marche"></button></div><canvas class="ecran" id="grand" width="32" height="16" role="img" aria-label="Aperçu du dossier lumineux"></canvas><label class="curseur"><span id="i-son"></span><input type="range" id="vol" min="0" max="100" step="5" aria-label="Volume"><output id="ovol"></output></label></div>
+  <div id="modes" role="group" aria-label="Modes"></div>
+  <div class="pile" id="actions">
+    <button id="vroum" data-b="5"></button>
+    <div class="eff" id="effets"></div>
+    <div id="personnes" class="pile" hidden><div class="titre"><h2>La bande</h2><span class="d">Touche un prénom</span></div><div id="bande"></div></div>
+    <div id="pad" hidden><button class="h" data-b="0" aria-label="Haut"></button><button class="g" data-b="2" aria-label="Gauche"></button><button class="dr" data-b="3" aria-label="Droite"></button><button class="b" data-b="1" aria-label="Bas"></button><button class="a" data-b="4">A</button><button class="bb" data-b="5">B</button><button class="st" data-b="11" id="quitte">Menu</button></div>
+    <p class="d" id="aide" hidden></p>
+    <div id="mots" role="group" aria-label="Messages"></div>
+    <div>
+    <label class="curseur"><span id="i-lum"></span><input type="range" id="lum" min="5" max="100" step="5" aria-label="Luminosité"><output id="olum"></output></label></div>
+  </div>
+</main>
+
+<main id="v-reglages" class="pile" hidden>
+  <h1 style="font-size:36px;padding:8px 0 2px">Réglages et tests</h1>
+  <section class="bloc" id="b-micro"><h2>Micro</h2><div class="jauge"><i id="mic"></i><b id="seuil" hidden></b></div><p id="tmic" class="d"></p><button id="calibre">Calibrer le micro</button><button id="origine" class="s" hidden>Revenir au réglage d'origine</button></section>
+  <section class="bloc"><h2>Mouvement du fauteuil</h2><div class="jauge"><i id="acc"></i></div><p id="tacc" class="d"></p>
+    <dl class="chiffres" id="compte"><div><dt>Poussées</dt><dd id="npou"></dd></div><div><dt>Freinages</dt><dd id="nfre"></dd></div><div><dt>Secousses</dt><dd id="nsec"></dd></div></dl>
+    <div class="duo"><button id="apprend">Apprendre l'avant</button><button id="zero">Remettre à zéro</button></div></section>
+  <section class="bloc"><h2>Moteur</h2><label>Volume du VROUM<span class="curseur" style="grid-template-columns:1fr 3.2em"><input type="range" id="vroumv" min="0" max="100" step="5"><output id="ovroumv"></output></span></label>
+    <label class="oui"><span>Faire du bruit quand on pousse le fauteuil</span><input type="checkbox" id="pousse"></label></section>
+  <section class="bloc" id="matrices"><h2>Sens des matrices</h2><p class="d">À changer seulement si l'image est coupée en deux ou à l'envers.</p>
+    <label class="oui"><span>Celle du haut est à l'envers</span><input type="checkbox" id="m1"></label><label class="oui"><span>Celle du bas est à l'envers</span><input type="checkbox" id="m2"></label><label class="oui"><span>Haut et bas sont échangés</span><input type="checkbox" id="m4"></label></section>
+  <section class="bloc"><h2>Ce fauteuil</h2><p class="d" id="infos"></p><div class="duo"><button id="oublie">Oublier le code sur cet appareil</button><button id="quitter">Se déconnecter</button></div></section>
+</main>
+
+<main id="v-maj" class="pile" hidden>
+  <h1 style="font-size:36px;padding:8px 0 2px">Mise à jour</h1>
+  <section class="bloc"><h2 id="tmaj">Recherche…</h2><p id="maj" class="d"></p><progress id="barre" max="1" value="0" hidden></progress><button id="installe" class="p" hidden>Installer</button><button id="cherche">Vérifier à nouveau</button></section>
+  <p class="d">Garde le téléphone à côté du fauteuil et l'app ouverte jusqu'à la fin. En cas de coupure, le fauteuil garde son programme actuel.</p>
+</main>
+<nav aria-label="Pages"><button data-v="piloter" data-i="volant">Piloter</button><button data-v="reglages" data-i="reglage">Réglages</button><button data-v="maj" data-i="maj" id="omaj">Mise à jour</button></nav>
+</div>
+<p id="avis" role="status" hidden></p>
+<dialog id="guide" aria-labelledby="gt"><div><h2 id="gt"></h2><p id="gp"></p><div class="jauge" id="gj" hidden><i id="gi"></i></div><button class="p" id="gok"></button><button id="gnon">Annuler</button></div></dialog>
+<script type="module" src="app.js"></script></body></html>
