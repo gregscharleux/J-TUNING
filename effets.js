@@ -12,7 +12,7 @@ const Z={sol:[30,1],dossier:[32,16]};
 
 /* ---------- État ---------- */
 let S;
-function neuf(){S={t:0,bri:1,on:true,qui:-1,fond:null,vus:0,deb:0,pasq:1,choix:-1,nb0:0,passe:0,throttle:false,hold:0,elan:0,rpm:.12,braking:false,eb:0,last:-9,nb:0,low:0,bands:new Array(16).fill(0),
+function neuf(){S={t:0,bri:1,on:true,qui:-1,fond:null,vus:0,deb:0,pasq:1,choix:-1,mu:0,bat:0,dem:-9,danse:0,danseD:0,danseT:-99,danseS:false,passe:0,throttle:false,hold:0,elan:0,rpm:.12,braking:false,eb:0,last:-9,nb:0,low:0,bands:new Array(16).fill(0),
  stars:0,starT:-9,buts:0,butT:-9,heure:0,bpm:0,sp:null,spT:-9,auto:-9,msg:null,msgT:0,gz:0,ev:'',evT:-9,vif:-9,brakeHeld:false,spinT:-9,spinS:1,musique:false,tempo:135,pos:0,amps:.5,demande:0,att:1,son:null};
  for(const k in M)M[k]=INIT[k]()}
 function temps(){S.last=S.t;S.eb=1;S.nb++} // un temps fort de la musique
@@ -20,24 +20,26 @@ function evenement(e){S.ev=e;S.evT=S.vif=S.t;if(e=='poussee')S.elan=Math.min(1,S
 function pivote(s){S.spinT=S.t;S.spinS=s;S.vif=S.t}
 // b : 'A' ou 'C', les deux effets du mode en cours ('B' aussi en Techno et en Circulation, à la place du VROUM). L'un interrompt l'autre ; le même est ignoré pendant 1 s.
 // Un effet « boucle » tourne jusqu'au prochain appui sur son bouton (S.fond) ; un autre effet passe par-dessus, puis il reprend
-function special(b='A'){const p=A();if(!S.on||!p.eff[b]||S.sp==b&&S.t-S.spT<1)return false;if(p.eff[b].boucle){S.vif=S.t;if(S.fond==b){S.fond=S.sp=null;return false}S.fond=b}S.sp=b;S.msg=null;S.spT=S.vif=S.t;if(p.id=='gta'){S.stars=Math.min(5,S.stars+1);S.starT=S.t}if(p.id=='plots'){if(b=='A'){const n=BANDE.length;if(S.choix>=0)S.qui=S.choix;else{const k=S.vus%n;if(!k&&S.vus){S.deb=Math.floor(hasard(Math.floor(S.t*1000))*n);S.pasq=[3,5,7,9,11,13][Math.floor(hasard(Math.floor(S.t*1000)+1)*6)];if(S.deb==S.qui)S.deb=(S.deb+1)%n}S.qui=S.vus<n?k:(S.deb+k*S.pasq)%n;S.vus++}S.choix=-1}S.nb0=S.nb}if(p.id=='foot'&&b=='A'){S.buts=S.buts%9+1;S.butT=S.t}if(p.id=='surf')S.heure++;return true}
+function special(b='A'){const p=A();if(!S.on||!p.eff[b]||S.sp==b&&S.t-S.spT<1)return false;if(p.eff[b].boucle){S.vif=S.t;if(S.fond==b){S.fond=S.sp=null;return false}S.fond=b}S.sp=b;S.msg=null;S.spT=S.vif=S.t;if(p.id=='gta'){S.stars=Math.min(5,S.stars+1);S.starT=S.t}if(p.id=='plots'){if(b=='A'){const n=BANDE.length;if(S.choix>=0)S.qui=S.choix;else{const k=S.vus%n;if(!k&&S.vus){S.deb=Math.floor(hasard(Math.floor(S.t*1000))*n);S.pasq=[3,5,7,9,11,13][Math.floor(hasard(Math.floor(S.t*1000)+1)*6)];if(S.deb==S.qui)S.deb=(S.deb+1)%n}S.qui=S.vus<n?k:(S.deb+k*S.pasq)%n;S.vus++}S.choix=-1}}if(p.id=='foot'&&b=='A'){S.buts=S.buts%9+1;S.butT=S.t}if(p.id=='surf')S.heure++;return true}
 function message(m){S.msg=m;S.msgT=S.t}
 function relache(){const b=S.throttle&&S.hold>.6;S.throttle=false;return b}
 // Techno de test : niveaux calculés, sans audio. pos est compté en doubles croches.
 function musiqueTest(dt){const len=60/S.tempo/4,a=Math.floor(S.pos/4);S.pos+=dt/len;const beat=Math.floor(S.pos/4)!=a,s=Math.floor(S.pos)%16,f=(S.pos%1)*len,k=Math.exp(-(S.pos%4)*len/.09);
  const ba=s%4?.4*Math.exp(-f/.08):0,h=s%4==2?.75*Math.exp(-f/.05):0,sn=s%8==4?.65*Math.exp(-f/.08):0,b=[];
  for(let i=0;i<16;i++)b.push(Math.max(i<5?k*(1-.13*i):0,i>1&&i<7?ba:0,i>6&&i<13?sn:0,i>11?h:0));niveaux(.95*k,b);S.bpm=S.tempo;if(beat)temps()}
-function niveaux(lv,b){S.low+=(lv-S.low)*(lv>S.low?.35:.08);for(let i=0;i<16;i++)S.bands[i]+=(b[i]-S.bands[i])*(b[i]>S.bands[i]?.35:.1)}
+function niveaux(lv,b){S.low+=(lv-S.low)*(lv>S.low?.35:.08);for(let i=0;i<16;i++)S.bands[i]+=(b[i]-S.bands[i])*(b[i]>S.bands[i]?.6:.13)}
 let force={};
 function avance(dt){S.t+=dt;if(S.brakeHeld){S.ev='frein';S.evT=S.vif=S.t}S.braking=S.ev=='frein'&&S.t-S.evT<.8;S.elan*=Math.exp(-dt/1.4);if('elan'in force)S.elan=force.elan;
  S.hold=S.throttle?Math.min(1,S.hold+dt/1.6):Math.max(0,S.hold-dt/.35);if(S.throttle)S.vif=S.t;
  const r=Math.max(.12+.88*S.hold,.12+.88*S.elan);S.rpm+=(r-S.rpm)*Math.min(1,dt*9);if('rpm'in force)S.rpm=force.rpm;
  const w=(S.t-S.spinT)/1.6;S.gz='gz'in force?force.gz:w>=0&&w<1?S.spinS*260*Math.sin(Math.PI*w):0;
  S.eb*=Math.exp(-dt/.16);if(S.stars>0&&S.t-S.starT>C.gta.oubli)S.stars=0;if(S.buts&&S.t-S.butT>C.foot.oubli)S.buts=0
- if(S.sp&&S.sp!=S.fond&&!A().eff[S.sp].temps&&S.t-S.spT>duree()){S.sp=S.fond;S.spT=S.t;S.nb0=S.nb}if(S.msg!==null&&S.t-S.msgT>(plain(S.msg).length*8+32)/22)S.msg=null;
+ if(S.sp&&S.sp!=S.fond&&!A().eff[S.sp].temps&&S.t-S.spT>duree()){S.sp=S.fond;S.spT=S.t}if(S.msg!==null&&S.t-S.msgT>(plain(S.msg).length*8+32)/22)S.msg=null;
  if(S.musique)musiqueTest(dt);S.son=null;
+ // Musique entendue, de 0 à 1 ; battement : éclat à chaque temps, ou les basses si aucun tempo n'est trouvé. Communs à tous les modes
+ S.mu=lerp(S.mu,S.bpm>0||S.low>.05?1:0,clamp(dt*3));S.bat=S.bpm>0?S.eb:S.low;
  // Commun aux modes de conduite : distance parcourue, vitesse et virage lissés
- const m=M.route,p=Math.max(S.elan,S.hold,'rpm'in force?S.rpm:0);m.vit=lerp(m.vit,S.braking?0:Math.max(A().id=='gta'?.12+.09*S.stars:.12,.12+.88*p),dt*(S.braking?6:3));m.dist=(m.dist+dt*2.6*m.vit*(A().id=='gta'&&S.throttle?1+.22*M.gta.g:1))%840;m.vir=lerp(m.vir,clamp(S.gz/200,-1,1),dt*4);
+ const m=M.route,p=Math.max(S.elan,S.hold,'rpm'in force?S.rpm:0);m.vit=lerp(m.vit,S.braking?0:Math.max(A().id=='gta'?.12+.09*S.stars:.12,.12+.88*p),dt*(S.braking?6:3));m.dist=(m.dist+dt*(2.6*m.vit*(A().id=='gta'&&S.throttle?1+.22*M.gta.g:1)+(A().id=='gta'&&!S.braking?1.6*S.mu*S.bat:0)))%840;m.vir=lerp(m.vir,clamp(S.gz/200,-1,1),dt*4);
  PREP[A().id]?.(dt)}
 
 /* ---------- Texte, gros caractères 6x10 ---------- */
@@ -55,8 +57,8 @@ const C={
  surf:{force:.3,houle:1.7},
  foot:{ballon:.3,oubli:30}, // la tribune se calme et le score repart à zéro 30 s après le dernier but
  plots:{orange:[1,.2,0],blanc:.42,force:.42},
- techno:{temps:32,couleurs:[[0,.8,1],[1,0,.6],[.35,.1,1]]}}; // une scène tous les 32 temps
-const INIT={route:()=>({dist:0,vit:0,vir:0}),tuning:()=>({h:6,ph:0,vir:0}),surf:()=>({t:0,h:1,gros:0}),plots:()=>({van:0,vol:0,tt:0,feu:0,jet:0,sol:0}),gta:()=>({soleil:6.4,osc:0,g:0,rev:.1,cut:0}),techno:()=>({t0:[-9,-9,-9,-9,-9,-9],fl:-9,b:0,b0:0,te:0,bpm:120,vl:7,pl:0,nv:0,e:0,rate:0,vb:-9,spT:-9,n:0,vu:0,demi:0,inc:0,ang:[0,0,0,0],sc:0}),circu:()=>({a:0,v:-9})};
+ techno:{couleurs:[[0,.8,1],[1,0,.6],[.35,.1,1]]}};
+const INIT={route:()=>({dist:0,vit:0,vir:0}),tuning:()=>({h:6,ph:0,vir:0}),surf:()=>({t:0,h:1,gros:0}),plots:()=>({van:0,vol:0,tt:0,feu:0,jet:0,sol:0}),gta:()=>({soleil:6.4,osc:0,g:0,rev:.1,cut:0}),techno:()=>({fl:-9,b:0,b0:0,te:0,bpm:120,vl:7,pl:0,nv:0,e:0,rate:0,vb:-9,spT:-9,mu:0,pic:Array(8).fill(0)}),circu:()=>({a:0,v:-9})};
 const M={route:0,plots:0,gta:0,tuning:0,surf:0,techno:0,circu:0},PREP={},DOS={},SOL={},SPDOS={},SPSOL={};
 const passage=(t,d,v=4)=>clamp(t*v)*clamp((d-t)*v); // entrée et sortie douces d'un effet spécial
 const tirets=(x,n,p)=>fract((x+n)/10+p);
@@ -73,12 +75,12 @@ DOS.gta=(x,y)=>{const m=M.route,o=C.gta,n=S.stars;
  if(y<3&&x>5&&x<25){const i=(x-6)>>2,X=(x-6)&3;if(i<n&&X<3&&(X==1||y==1)){const neuve=i==n-1&&S.t-S.starT<6.5?.55+.45*Math.sin((S.t-S.starT)*8):1;return mul([1,.6,.02],.8*neuve)}if(i<n)return K}
  const pa=palmier(x,y);if(pa)return pa;
  if(y<8){const d=Math.hypot(x-15.5-m.vir*5,y-7);
-  const R=M.gta.soleil;if(d<R)return mul(mix([1,.55-.09*n,0],[1,.02,.35-.05*n],(y-1)/6),o.force*clamp(R-d+.3)*(y==5?.12:1));
+  const R=M.gta.soleil+1.1*S.mu*S.bat;if(d<R)return mul(mix([1,.55-.09*n,0],[1,.02,.35-.05*n],(y-1)/6),o.force*clamp(R-d+.3)*(y==5?.12:1));
   if(n>1){const g=gyro()*(x<16?1:-1);if(g>0)return y>2?mul(x<16?[0,.1,1]:[1,0,.05],net(g,.35)*.035*n):K}return y==7?mul([.6,0,.6],.3):K}
  const p=y-6.4,cx=15.5-m.vir*o.virage*((15-y)/7)**2,dx=Math.abs(x-cx),w=1+p*1.45,bord=clamp(1.2+.05*p-Math.abs(dx-w));
- const tiret=fract(m.dist+5.4/p)<.5?clamp(.75+.13*p-dx):0;if(tiret>0)return mul([1,.75,.3],o.force*tiret);
- if(bord>0)return mul(S.braking?[1,.05,0]:[0,.75,1],o.force*bord);return K};
-SOL.gta=(x,q)=>{const n=S.stars,g=n>2&&!S.braking?gyro()*-q:0;if(g>.1)return mul(q<0?[0,.1,1]:[1,0,.03],g*(n-1)*.17*gauss((x-14.5)/12));const c=tirets(x,0,M.route.dist)<.4;return S.braking?[.4,.02,0]:mul(c?[1,.05,.5]:[0,.5,.8],c?.5:.06)};
+ const tiret=fract(m.dist+5.4/p)<.5?clamp(.75+.13*p-dx):0;const ecl=1+.7*S.mu*S.bat;if(tiret>0)return mul([1,.75,.3],o.force*tiret*ecl);
+ if(bord>0)return mul(S.braking?[1,.05,0]:[0,.75,1],o.force*bord*ecl);return K};
+SOL.gta=(x,q)=>{const n=S.stars,g=n>2&&!S.braking?gyro()*-q:0;if(g>.1)return mul(q<0?[0,.1,1]:[1,0,.03],g*(n-1)*.17*gauss((x-14.5)/12));const c=tirets(x,0,M.route.dist)<.4;return S.braking?[.4,.02,0]:mul(c?[1,.05,.5]:[0,.5,.8],c?.5+.4*S.mu*S.bat:.06)};
 const STAR=[0b00100,0b01110,0b11111,0b01110,0b01010];
 const spot=t=>[15.5+12*Math.sin(t*1.9-1.4),7.5+3*Math.sin(t*2.6)];
 // Deux gyrophares aux coins bas du dossier : faisceaux tournants, bleu à gauche, rouge à droite
@@ -107,10 +109,12 @@ const flamme=(x,y,s)=>{const h=15.6-y,top=s*(.55+.6*wob(x*.8,S.t));return h<top?
 // Bruit doux (interpolé entre points tirés au hasard) : sert aux flammes et aux braises
 const lisse=(a,b)=>{const i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,U=u*u*(3-2*u),V=v*v*(3-2*v),q=(p,r)=>hasard((p&63)+(r&63)*64);return lerp(lerp(q(i,j),q(i+1,j),U),lerp(q(i,j+1),q(i+1,j+1),U),V)};
 const braise=c=>c<=0?K:c<.3?mul([.75,.03,0],c/.3):c<.7?mix([.75,.03,0],[1,.3,0],(c-.3)/.4):mix([1,.3,0],[1,.62,.1],clamp((c-.7)/.4));
-PREP.tuning=dt=>{const m=M.tuning,p=Math.max(S.hold,.35*S.elan);m.h=lerp(m.h,S.braking?C.tuning.frein:lerp(C.tuning.repos,C.tuning.fond,p),clamp(dt*(S.throttle?3:5)));m.ph+=dt*(3+9*p);m.vir=lerp(m.vir,clamp(S.gz/150,-1,1),clamp(dt*4))};
-DOS.tuning=(x,y)=>{const m=M.tuning,h=15.5-y,H=h*(.5-.3*S.hold),X=x+m.vir*h*.45,n=.68*lisse(X*.3,(H-m.ph)*.62)+.32*lisse(X*.62+9,(H-m.ph*1.5)*.9),q=braise(1.12-.3*S.hold-h/m.h+(n-.5)*(1.5+1.3*S.hold));
+// Musique entendue : les flammes montent et accélèrent à chaque temps, moins pendant un VROUM
+const pousseM=()=>S.mu*(1-.6*S.hold),hautM=()=>1+pousseM()*(.75*S.bat-.15);
+PREP.tuning=dt=>{const m=M.tuning,p=Math.max(S.hold,.35*S.elan);m.h=lerp(m.h,S.braking?C.tuning.frein:lerp(C.tuning.repos,C.tuning.fond,p),clamp(dt*(S.throttle?3:5)));m.ph+=dt*(3+9*p+7*pousseM()*S.bat);m.vir=lerp(m.vir,clamp(S.gz/150,-1,1),clamp(dt*4))};
+DOS.tuning=(x,y)=>{const m=M.tuning,h=15.5-y,H=h*(.5-.3*S.hold),X=x+m.vir*h*.45,n=.68*lisse(X*.3,(H-m.ph)*.62)+.32*lisse(X*.62+9,(H-m.ph*1.5)*.9),q=braise(1.12-.3*S.hold-h/(m.h*hautM())+(n-.5)*(1.5+1.3*S.hold));
  return mul(h<4?mix(q,[.02,.15,1],.95*S.hold*(1-h/4)):q,.75)}; // pied de flamme bleu à fond
-SOL.tuning=(x,q)=>{if(S.braking)return[.4,0,0];if(S.gz*-q>60)return tirets(x,0,-S.t*2.4)<.45?[.8,.35,0]:K;const m=M.tuning;return mul(braise(.22+.5*S.hold+.75*(lisse(x*.3+m.ph*.9,q>0?7:21)-.3)),.7)};
+SOL.tuning=(x,q)=>{if(S.braking)return[.4,0,0];if(S.gz*-q>60)return tirets(x,0,-S.t*2.4)<.45?[.8,.35,0]:K;const m=M.tuning;return mul(braise(.22+.5*S.hold+.35*pousseM()*S.bat+.75*(lisse(x*.3+m.ph*.9,q>0?7:21)-.3)),.7)};
 // Néons : un trait franc au cœur clair, sans halo large. d = distance au tube
 const neon=(c,d)=>add(mul(c,net(gauss(d/1.15))),mul([1,1,1],.16*gauss(d/.6))),VIOLET=[.62,0,1],CYAN=[0,.6,1],ROSE=[1,0,.42];
 // Tubes et Ondes : anciens effets A et C, plus utilisés depuis le 27 décembre 2026, gardés au cas où
@@ -139,9 +143,9 @@ const nitroS=col=>(x,q,t)=>feuN(1.05-x/(1.9*jet(t))+(lisse(x*.3-t*7+200,q>0?7:27
 // orange = flammes moyennes et irrégulières ; rose = grosses langues lentes, en dôme ; bleu = aiguilles fines et rapides, plus hautes sur les bords
 const ROSEF=[[.42,0,.85],[1,0,.3],[1,.1,.42]],BLEUF=[[0,.06,.9],[0,.3,1],[.08,.62,1]]; // pointe, corps, cœur
 const feuC=(v,p)=>v<=.1?K:v<.34?mul(p[0],.4+1.6*(v-.1)):v<.72?mix(p[0],p[1],clamp((v-.34)/.16)):mix(p[1],p[2],clamp((v-.72)/.4));
-const mur=(p,o)=>(x,y,t,c)=>{const T=M.tuning,k=S.hold,h=15.5-y,m=Math.abs(x-15.5+T.vir*h*.45),H=(o.h+o.hv*k)*o.forme(m)*(S.braking?.45:1)*clamp(t*2.2,.1),q=T.ph*o.vite;
+const mur=(p,o)=>(x,y,t,c)=>{const T=M.tuning,k=S.hold,h=15.5-y,m=Math.abs(x-15.5+T.vir*h*.45),H=(o.h+o.hv*k)*o.forme(m)*(S.braking?.45:1)*clamp(t*2.2,.1)*hautM(),q=T.ph*o.vite;
  const n=.7*lisse(m*o.gx+o.g,h*o.gy*(1-.35*k)-q+500)+.3*lisse(m*o.gx*2.1+o.g+17,h*o.gy*1.9-q*1.5+700);return mul(feuC(1.08-.34*k-h/H+(n-.5)*(o.amp+1.3*k),p),.8)};
-const murS=(p,o)=>(x,q,t,c)=>mix(c,S.braking?[.5,0,0]:mul(feuC(.3+.5*S.hold+.8*(lisse(x*o.gx+M.tuning.ph*.9,q>0?7:21)-.3),p),.7),clamp(t*4));
+const murS=(p,o)=>(x,q,t,c)=>mix(c,S.braking?[.5,0,0]:mul(feuC(.3+.5*S.hold+.35*pousseM()*S.bat+.8*(lisse(x*o.gx+M.tuning.ph*.9,q>0?7:21)-.3),p),.7),clamp(t*4));
 const DOME={gx:.2,gy:.17,vite:.34,amp:1.5,g:3,h:9.5,hv:10,forme:m=>1.12-.024*m},AIGUILLES={gx:.95,gy:.1,vite:.62,amp:1.9,g:43,h:8.5,hv:11,forme:m=>.72+.042*m};
 SPDOS.tuningA=mur(ROSEF,DOME);SPSOL.tuningA=murS(ROSEF,DOME);SPDOS.tuningC=mur(BLEUF,AIGUILLES);SPSOL.tuningC=murS(BLEUF,AIGUILLES);
 SPDOS.tuningX=neonsD(trainees(()=>VERTN));SPSOL.tuningX=neonsS(traineesS(()=>VERTN));
@@ -211,10 +215,11 @@ SPDOS.footC=(x,y,t,c)=>{const u=Math.abs(x-15.5),v=15.2-y+14*(1-clamp(t/.9))**2,
 SPSOL.footC=(x,q,t,c)=>mix(c,add(mul(TRI[Math.min(2,Math.floor(x/10))],.4),mul([1,.75,.3],hasard(x+Math.floor(t*12)*31+(q>0?700:0))>.85?.9:0)),passage(t,7,3));
 
 /* ========== Les plots : trois cônes de chantier vivants ; Effet : une roue les renverse, ils se relèvent ========== */
-// Le plot divin : immobile et net, il irradie une aura dorée. Cœur clair, puis rayons à bords francs qui tournent à peine et s'allongent chacun à son rythme
+// Le plot divin : immobile et net, il irradie une aura dorée. Cœur clair, puis rayons à bords francs qui tournent à peine et s'allongent chacun à son rythme.
+// Dès que le micro entend de la musique, elle gonfle à chaque temps et un rayon sur deux jaillit, chacun son tour ; sans tempo trouvé, elle suit les basses
 const aura=(x,y,z,t)=>{const dx=(x-15.5-M.route.vir*2)*.8,dy=y-8.8,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx)+t*.07,k=a*14/6.2832,i=((Math.round(k)%14)+14)%14,bord=Math.abs(k-Math.round(k));
- const f=S.braking?.5:1,C0=5.5+.35*Math.sin(t*1.6)+.8*z,L=(i&1?8.6:11)+1.4*Math.sin(t*1.25+i*2.4)+4*z,u=(r-C0)/(L-C0);
- if(r<C0)return mul([1,.6,.15],(.44+.1*z)*f);return u<1&&bord<.4*(1-u)+.09?mul([1,.48,.07],(u<.45?.38:.23)*(1+.5*z)*f):K}; // rayons larges à la base, pointus au bout
+ const mu=S.mu,bat=S.bat,f=S.braking?.5:1,C0=5.5+lerp(.35*Math.sin(t*1.6),1.5*bat-.3,mu)+.8*z,L=(i&1?8.6:11)+lerp(1.4*Math.sin(t*1.25+i*2.4),((S.nb+i)&1?4.5:1)*bat-1,mu)+4*z,u=(r-C0)/(L-C0);
+ if(r<C0)return mul([1,.6,.15],(.44+.1*z+.25*mu*bat)*f);return u<1&&bord<.4*(1-u)+.09?mul([1,.48,.07],(u<.45?.38:.23)*(1+.5*z+.6*mu*bat)*f):K}; // rayons larges à la base, pointus au bout
 DOS.plots=(x,y)=>{const o=C.plots,m=M.route,z=M.plots.feu,h=(15.2-y)/.72,u=(x-15.5-m.vir*2+m.vir*-.3*h)/.74,w=h<2?8.2:6.8-h*.45;
  if(h>-.4&&h<13.2&&Math.abs(u)<w){const b=h>3.6&&h<6||h>8&&h<10.2,omb=.5+.5*clamp(1-Math.abs(u+w*.35)/w);return mul(add(mul(b?[.66,.6,.5]:o.orange,omb),K),.85)}
  if(h>-.4&&h<15&&Math.abs(u)<w+1.2)return K; // liseré noir : le plot se détache de l'aura
@@ -350,12 +355,15 @@ SPDOS.plotsA=(x,y,t,c)=>{const p=BANDE[S.qui],o=p.act??={...p,...p.tenue},f=acte
  const T=t-d;if(T<.15){const q=p.chien?chienNinja(x-15.5,15-y):pose(o,x,y,{g:13,d:8});return q?K:[.8,.024,.016]} // silhouette noire
  if(T<POSE){const q=p.chien?chienNinja(x-15.5,15-y):pose(o,x,y,{g:Math.sin(t*20)>0?13:8,d:Math.sin(t*20)>0?8:13});if(q)return q;
   const a=Math.atan2(y-8,x-15.5);return Math.hypot(x-15.5,y-8)>7.5&&hasard(Math.floor((a+3.2)*6)+Math.floor(t*9)*50)>.6?[.54,.06,.03]:K}
- const n=nom(S.qui),V=T-POSE,X=x+(V<.35?(Math.floor(V*24)&1?1:-1):0),on=tient(n)?texteN(n,X,y):text(n,X,y,Math.floor(V*26)-32);if(on)return V<.18?[1,1,1]:mix([1,.85,.15],[1,.12,0],clamp((y-3)/9));return y>13?mul(flamme(x,y,3.5),1.2):K};
+ const n=nom(S.qui),V=T-POSE,X=x+(V<.35?(Math.floor(V*24)&1?1:-1):0),on=tient(n)?texteN(n,X,y):text(n,X,y,Math.floor(V*26)-32);if(on)return V<.18?[1,1,1]:mix([1,.85,.15],[1,.12,0],clamp((y-3)/9));return y>13||y<2?mul(flamme(x,y<2?15-y:y,3.5),1.2):K};
 SPSOL.plotsA=(x,q,t,c)=>{const e=BANDE[S.qui].e,f=acte(),d=finA(f);if(t>=f.r&&t<d)return mul([1,0,.02],.08+(t-f.r<1.5?.8*Math.max(0,Math.sin((t-f.r)*7.4))**4:0));if(t>d)return mul([1,.55,.03],.6*Math.max(0,Math.sin(t*16)));const n=Math.floor(t*(e=='teuf'?170:128)/60);
  switch(e){case'teuf':case'dj':return mul(DISCO[(n+(x>>3))&3],(n&1)==(q>0?1:0)?.9*(1-fract(t*(e=='teuf'?170:128)/60)):.05);case'plantes':return mul([.05,1,.05],.6*Math.max(0,Math.sin(x*.5-t*6)));case'docteur':return Math.sin(t*9)*q>0?[.1,.2,1]:[.5,0,.02];case'salsa':return tirets(x,q>0?5:0,-t)<.5?[1,.05,.1]:[1,.5,0];
  case'moto':return mul(VERTM,.8*gauss((((x-t*30)%30+30)%30-15)/4));case'dauphin':case'surf':return mix([0,.1,.6],[.2,.9,.8],.5+.5*Math.sin(x*.4-t*5+q));case'princesse':return mul([1,.05,.5],.7*gauss(((x+30-t*22)%30-15)/5));case'gamer':return tirets(x,0,-t*2)<.4?[0,1,.5]:[.2,0,.5];case'ninja':return mul([.4,.2,.9],.12+.5*gauss((x-15-14*Math.sin(t*5)*q)/3));case'jongle':return mul(hue(x/30+t*.4),.45);default:return mul([1,.3,.02],.8*gauss((((x-t*22)%40+40)%40-20)/4))}};
 // Danse : quatre à la fois, un groupe tous les 8 temps. Suit la musique si elle est détectée, sinon 124 BPM.
-const temps8=t=>S.bpm?S.nb-S.nb0+clamp((S.t-S.last)*S.bpm/60,0,.99):t*124/60;
+const temps8=()=>S.danse;
+// Passe de 124 à la musique, et retour, sans repartir du premier groupe : au plus un temps sauté
+const prepDanse=dt=>{if(S.danseT!=S.spT){S.danseT=S.spT;S.danse=0;S.danseS=false}
+ if(S.bpm>0){const f=clamp((S.t-S.last)*S.bpm/60,0,.99);if(!S.danseS){S.danseS=true;S.danseD=Math.ceil(S.danse-f)-S.nb}S.danse=Math.max(S.danse,S.nb+S.danseD+f)}else{S.danseS=false;S.danse+=dt*124/60}};
 const hue=h=>[0,2/3,1/3].map(o=>clamp(Math.abs(fract(h+o)*6-3)-1));
 const DISCO=[[0,.6,1],[1,0,.5],[1,.6,0],[.3,1,0]];
 // Danse : le courant est limité, donc le contraste fait le spectacle. À chaque temps, un danseur sur deux s'allume en couleurs vives, les autres passent
@@ -373,7 +381,7 @@ SPSOL.plotsC=(x,q,t,c)=>{if(M.plots.van>.3)return c;const b=temps8(t),n=Math.flo
 
 // Van bleu : il arrive avec le VROUM, roule, puis décolle en navette si on maintient plus de 1,6 s
 // Le van ne vient que sur B ; une simple poussée du fauteuil allume le plot
-PREP.plots=dt=>{const m=M.plots,oui=S.throttle;m.feu=lerp(m.feu,m.van>0?0:clamp(S.elan*1.6),clamp(dt*7));m.jet+=dt*(.4+1.6*m.feu);m.sol=lerp(m.sol,S.braking?1:0,clamp(dt*(S.braking?9:1.6)));m.tt=oui?m.tt+dt:0;m.van=oui?Math.min(1,m.van+dt*2.2):Math.max(0,m.van-dt*.9);m.vol=lerp(m.vol,m.tt>1.6?1:0,dt*2.5)};
+PREP.plots=dt=>{const m=M.plots,oui=S.throttle;m.feu=lerp(m.feu,m.van>0?0:clamp(S.elan*1.6),clamp(dt*7));m.jet+=dt*(.4+1.6*m.feu);m.sol=lerp(m.sol,S.braking?1:0,clamp(dt*(S.braking?9:1.6)));m.tt=oui?m.tt+dt:0;m.van=oui?Math.min(1,m.van+dt*2.2):Math.max(0,m.van-dt*.9);m.vol=lerp(m.vol,m.tt>1.6?1:0,dt*2.5);if(S.sp=='C')prepDanse(dt)};
 const van=(x,y)=>{const m=M.plots,e=1-m.van,cx=15.5-30*e*(S.throttle?1:-1),z=m.vol,u=x-cx+(z>.5?.6*Math.sin(S.t*31):0),v=14.5-y-3.2*z-.5*Math.abs(Math.sin(M.route.dist*9))-z*u*.12;
  if(z>.3&&u<-10.5&&u>-22){const l=(-10.5-u)/(5+3*Math.sin(S.t*37));if(Math.abs(v-4.5)<2.6*(1-l*.7)&&l<1)return mix([1,.9,.6],[1,.15,0],l)} // réacteur
  for(const w of[-6.5,6.5]){const r=Math.hypot(u-w,v-1.6);if(z<.6){if(r<1)return[.5,.5,.5];if(r<2.3)return[.05,.05,.06]}else if(Math.abs(u-w)<2.2&&v>0&&v<1.6)return[0,.8,1]} // roues, puis coussins lumineux
@@ -386,33 +394,32 @@ const van=(x,y)=>{const m=M.plots,e=1-m.van,cx=15.5-30*e*(S.throttle?1:-1),z=m.v
   if(z>.05){const l=y*37,p=fract(hasard(l)+S.t*(1.2+hasard(l+1)));return y%3==1&&Math.abs(x-(1-p)*40+4)<2.5?mul([.6,.7,1],.5*z):K}return y==15?mul([1,1,1],tirets(x,0,M.route.dist)<.5?.25:.02):K};
  SOL.plots=(x,q)=>{const m=M.plots;return m.van>.3&&!S.braking?mix(mul(tirets(x,0,-M.route.dist)<.5?[0,.15,1]:[.6,.6,.6],.5),mul([1,.3,0],.3+.6*hasard(x+Math.floor(S.t*14)*31+(q>0?500:0))),m.vol):g(x)}}
 
-/* ========== Techno : tunnel, smiley, lasers, spectre, qui s'enchaînent ; Effet : drop ========== */
+/* ========== Techno : barres de son ; Effets : drop, strobe, boule disco ========== */
 // Horloge des drops : m.b compte les temps sans jamais reculer, m.te = temps écoulés depuis le début de l'effet.
 // Chaque temps entendu recale l'horloge en douceur ; un coup isolé hors du rythme est ignoré ; si la musique se tait, le dernier tempo continue (120 au départ).
-// Tempo ramené entre 82 et 178 BPM (moitié ou double, au plus près du précédent) : un éclair par temps reste sous 3 par seconde
+// Tempo ramené entre 82 et 178 BPM (moitié ou double, au plus près du précédent). Strobe : deux éclairs par temps,
+// choix confirmé par l'utilisateur le 30 décembre 2026 après avertissement (épilepsie photosensible). .14 : jamais plus de sept par seconde, même quand l'horloge se recale
 const horloge=dt=>{const m=M.techno;let g=1;if(S.bpm){let b=0,q=9;for(const k of[.25,.5,1,2,4]){const v=S.bpm*k,e=Math.abs(Math.log(v/m.bpm))+(k==1?0:.25);if(v>=82&&v<=178&&e<q){q=e;b=v;g=Math.min(1,k)}}if(b)m.bpm=b}
  if(S.nb!=m.nbv){m.nbv=S.nb;const d=Math.round(m.b/g)*g-m.b,neuf=S.t-m.vb>2.5;m.vb=S.t;if(Math.abs(d)<.2*g){m.e=d;m.rate=0}else if(neuf||++m.rate>3){m.rate=0;if(S.sp)m.e=d;else{m.b+=d;m.e=0}}}
  const pas=dt*m.bpm/60,c=clamp(m.e*dt*5,-.3*pas,.3*pas);m.b+=pas+c;m.e-=c;
  if(S.sp){if(m.spT!=S.spT){m.spT=S.spT;m.b0=Math.round(m.b);m.fl=-9}m.te=Math.max(0,m.b-m.b0); // départ immédiat, calé sur le temps le plus proche
-  if(m.te>=A().eff[S.sp].temps){S.sp=null;return}const n=Math.floor(m.te);if(S.sp=='B'&&n>=4&&n!=m.nf&&S.t-m.fl>=.333)m.fl=S.t;m.nf=n}};
+  const T=A().eff[S.sp].temps;while(T&&m.te>=T){m.b0+=T;m.te-=T}const n=Math.floor(m.te*2);if(S.sp=='B'&&n>=8&&n!=m.nf&&S.t-m.fl>=.14)m.fl=S.t;m.nf=n}};
 const saute=t=>Math.floor(t)+1-(1-fract(t))**4,frappe=t=>Math.exp(-3.5*fract(t)); // avance d'un cran à chaque temps ; éclat qui retombe après le temps
-PREP.techno=dt=>{horloge(dt);const m=M.techno;if(m.spT!=m.sC){m.sC=m.spT;m.pl=0}m.nv=lerp(m.nv,S.bpm?S.low:.25,dt*1.2);m.vl=lerp(m.vl,(S.bpm?m.bpm:100)/120*(3.5+11*m.nv),dt*1.2);m.pl+=m.vl*dt;const o=C.techno,ring=()=>{m.n++;m.t0[m.n%6]=S.t};m.sc=(S.bpm?Math.floor(S.nb/o.temps):Math.floor(S.t/10))%4;
- if(!S.bpm&&S.t-S.last>.9)S.last=S.t,S.eb=.5,ring();if(S.nb!=m.vu){m.vu=S.nb;m.demi=1;ring();for(let i=0;i<4;i++)m.ang[i]=(hasard(S.nb*4+i)-.5)*1.9}
- if(m.demi&&S.bpm&&S.t-S.last>30/S.bpm){m.demi=0;if(S.nb%8>5)ring()} // contretemps doublés en fin de phrase
- m.inc=lerp(m.inc,S.bpm?(S.nb&1?.24:-.24):.12*Math.sin(S.t*1.3),dt*10)};
-const anneaux=d=>{let c=K;const m=M.techno,o=C.techno;for(let i=0;i<6;i++){const r=(S.t-m.t0[i])*13;if(r<11)c=add(c,mul(o.couleurs[(m.n-((m.n-i)%6+6)%6+600)%3],.5*net(gauss((d-r)/.8))*(.25+.09*r)))}return c};
-const smiley=(x,y)=>{const m=M.techno,X=x-15.5,Y=y-8.2+1.8*S.eb,c=Math.cos(m.inc),s=Math.sin(m.inc),u=X*c+Y*s,v=Y*c-X*s,r=Math.hypot(u,v),f=clamp(7.4-r+.5);
- if(!f){const bx=x<16?x:31-x;if(bx>5)return K;return 15.5-y<S.bands[(2-(bx>>1))*5]*15?mul(mix([0,.8,1],[1,0,.6],(15-y)/15),.4):K}
- const o=clamp(1.6-Math.hypot((Math.abs(u)-2.6)/.75,(v+2.2)/1.5)),R=Math.hypot(u,v-.2);let b=v>1.2?clamp(1.5-Math.abs(R-4.4)):0;if(R<4.6&&v>1.2&&S.low>.25&&v<1.2+S.low*5)b=1;return mul([1,.68,.03],.34*f*(1-Math.max(o,b)))};
-const lasers=(x,y)=>{let c=K;const m=M.techno;for(let i=0;i<4;i++){const ox=[3,11,20,28][i],a=m.ang[i],h=16.5-y,d=Math.abs((x-ox)*Math.cos(a)-h*Math.sin(a));c=add(c,mul(C.techno.couleurs[(i+S.nb)%3],net(gauss(d/.85))*(.18+.6*S.eb)))}return c};
-// Écran de base : barres de son, huit colonnes de blocs, en dégradé dont les teintes glissent. Avec de la musique elles suivent le son, sinon elles ondulent doucement
+PREP.techno=dt=>{horloge(dt);const m=M.techno;if(m.spT!=m.sC){m.sC=m.spT;m.pl=0}m.nv=lerp(m.nv,S.bpm?S.low:.25,dt*1.2);m.vl=lerp(m.vl,(S.bpm?m.bpm:100)/120*(3.5+11*m.nv),dt*1.2);m.pl+=m.vl*dt;
+ const fort=Math.max(...S.bands);m.mu=lerp(m.mu,fort>.02?1:0,dt*(fort>.02?5:.8)); // y a-t-il du son ? Sans rapport avec le tempo
+ for(let i=0;i<8;i++)m.pic[i]=Math.max(m.pic[i]-dt*.45,barre(i))};
+// Écran de base : huit barres pleines, en dégradé dont les teintes glissent. Un trait blanc coiffe chaque barre, reste au dernier sommet et redescend.
+// Dès qu'il y a du son, les barres suivent la musique, tempo trouvé ou non ; dans le calme, une vague lente
 const teinteB=u=>hue(.76+.3*u+S.t/36); // un tiers de l'arc-en-ciel d'un bord à l'autre, qui glisse : tour complet en 36 s
-const barre=i=>{const b=Math.max(S.bands[2*i],S.bands[2*i+1]),r=.42+.2*Math.sin(S.t*1.9+i*1.3)+.16*Math.sin(S.t*3.1-i*.8);return clamp(S.bpm?.62*r+.72*b+.16*S.eb*(1-i/9):r)};
-const barres=(x,y)=>{const c=x&3,l=15-y;if(c==3||l%2)return K;const i=x>>2,k=clamp(barre(i)*8-l/2);return k<.25?K:mul(teinteB(i/7),(.35+.65*k)*.8)};
-SOL.techno=(x,q)=>{const g=(S.nb&1)==(q>0?1:0);return S.bpm?mul(C.techno.couleurs[S.nb%3],(g?.9:.12)*S.eb*clamp(1.3-Math.abs(x-14.5)/15)+.04):mul(teinteB(x/29),.12+.3*(.5+.5*Math.sin(S.t*1.9+x*.35))**2)};
+const barre=i=>{const b=Math.max(S.bands[2*i],S.bands[2*i+1]),r=.42+.2*Math.sin(S.t*1.9+i*1.3)+.16*Math.sin(S.t*3.1-i*.8);return clamp(lerp(r,.06+.9*b+(S.bpm>0?.12*S.eb*(1-i/9):0),M.techno.mu))};
+const barres=(x,y)=>{const c=x&3,l=15-y;if(c==3)return K;const i=x>>2,k=clamp(barre(i)*16-l);
+ if(l==Math.min(15,Math.max(1,Math.round(M.techno.pic[i]*16))))return[.8,.75,.8]; // toujours visible, même posé sur la barre
+ return k<.25?K:mul(teinteB(i/7),(.35+.65*k)*(.45+.4*l/15))}; // plus vif vers le haut
+// Au sol, les deux côtés battent à chaque temps : au plus 178 par minute, donc moins de trois éclairs par seconde
+SOL.techno=(x,q)=>S.bpm>0?mul(C.techno.couleurs[S.nb%3],.9*S.eb*clamp(1.3-Math.abs(x-14.5)/15)+.04):mul(teinteB(x/29),.12+.3*(.5+.5*Math.sin(S.t*1.9+x*.35))**2);
 DOS.techno=barres;
 // A et B : quatre temps de montée, explosion sur le cinquième. t vient de l'horloge des temps
-SPDOS.technoA=(x,y)=>{const t=M.techno.te;if(t<4)return 1-(y+.5)/16<t/4?mul(mix([0,.3,.6],[1,0,.5],1-y/15),.2+.3*(fract(t*[1,1,1,2][Math.floor(t)])<.5?1:0)):K;
+SPDOS.technoA=(x,y)=>{const t=M.techno.te;if(t<4)return 1-(y+.5)/16<t/4&&(fract(t*(t<3?1:2))<.5||x+y&1)?mul(mix([0,.3,.6],[1,0,.5],1-y/15),.8):K; // le battement éteint une LED sur deux
  const a=Math.atan2(y-7.5,x-15.5),r=Math.hypot(x-15.5,y-7.5),k=(t-4)/4,f=fract(t);return add(mul([1,1,1],t<5?.9*net(gauss((r-f*17)/1.8)):.45*(1-.6*k)*net(gauss((r-f*17)/1.1))),mul(C.techno.couleurs[Math.floor(t)%3],Math.sin(a*8+saute(t)*2.6)>.55&&r>2?(.25+.5*frappe(t))*(1-.6*k):0))};
 SPSOL.technoA=(x,q)=>{const t=M.techno.te;return t<4?(x/30<t/4?[.35,0,.3]:K):mul(C.techno.couleurs[(Math.floor(t)+(q>0?1:0))%3],(.15+.75*frappe(t))*(1-.6*(t-4)/4))};
 
@@ -421,10 +428,10 @@ SPSOL.technoA=(x,q)=>{const t=M.techno.te;return t<4?(x/30<t/4?[.35,0,.3]:K):mul
 const sautB=t=>Math.floor(t<2?2*t:t<4?4*t-4:4*t-6),colB=n=>(n*7+3*(n>>4))%16; // deux sauts par temps, puis quatre ; les 16 places passent toutes avant de revenir
 SPDOS.technoB=(x,y)=>{const t=M.techno.te,f=S.t-M.techno.fl;if(t>=3.5&&t<4)return K;if(t>=4){if(f<.09)return(x+2*(y&3))%8==0?[1,1,1]:K;if(f<.14)return K}return x>>1==colB(sautB(t))?[1,1,1]:K};
 SPSOL.technoB=(x,q)=>{const t=M.techno.te;if(t>=3.5&&t<4)return K;if(t>=4&&S.t-M.techno.fl<.09)return x%10==5?[1,1,1]:K;const d=x-2*((sautB(t)*4+(q>0?7:0))%15);return d==0||d==1?[1,1,1]:K};
-// C, Boule disco : elle descend au bout de son fil, puis ses reflets de couleur tournent sur tout le fond ; elle remonte à la fin
-// La boule descend, tourne et remonte à son allure, sans lien avec la musique. Seule la vitesse des lumières suit le son :
+// C, Boule disco : elle descend au bout de son fil, puis ses reflets de couleur tournent sur tout le fond, jusqu'au prochain appui
+// La boule descend et tourne à son allure, sans lien avec la musique. Seule la vitesse des lumières suit le son :
 // elle augmente avec le tempo et le volume (m.vl, lissée sur une seconde environ ; m.pl, distance parcourue)
-const DB=8,yB=t=>{const a=clamp(t/2),b=clamp((t-DB+1.2)/1.2);return 7.6-15*(1-a)**2-15*b*b};
+const yB=t=>7.6-15*(1-clamp(t/2))**2;
 // Couleurs franches, sans vert ni jaune : le vert reste sous 60 % du canal le plus fort (80 % dans les éclats blancs), pour ne pas virer au vert, même sombre
 const TEINTESB=[[1,0,.5],[.4,0,1],[0,.2,1],[1,.02,.12],[0,.55,1],[1,.25,0]];
 const facette=(i,j,t)=>{i=((i%12)+12)%12;const h=hasard(i*31+j*7),n=(i*5+j*2)%6;return mix(mul(TEINTESB[n],h<.25?.1:.4+.6*h),[1,.78,.9],clamp(14*Math.sin(t*1.7+h*40)-13))}; // une facette sur quatre presque noire ; les éclats blancs montent et retombent doucement
@@ -433,9 +440,9 @@ SPDOS.technoC=(x,y,t)=>{const m=M.techno,R=5.6,u=(x-15.5)/R,v=(y-yB(t))/R,r=Math
  if(bord>0){const la=Math.asin(clamp(v,-1,1)),lo=(Math.asin(clamp(u/Math.max(.05,Math.cos(la)),-1,1))-t*.8)/.5236+40,j=Math.floor(la/.4+8),i=Math.floor(lo);
   return mul(mix(facette(i,j,t),facette(i+1,j,t),clamp((lo-i-.65)/.35)),bord*(1.1-.45*Math.min(1,r)))}
  if(r<1.25)return K;if(Math.abs(x-15.5)<1&&v<0)return x==15?[.12,.05,.14]:K; // fil
- const a=clamp((t-1.6)*1.5)*clamp((DB-1-t)*2);if(!a)return K;const j=y>>2,X=x-m.pl*(1+.15*(j&1))+4000+j*3.7,i=Math.floor(X/6.4),d=X-i*6.4;
+ const a=clamp((t-1.6)*1.5);if(!a)return K;const j=y>>2,X=x-m.pl*(1+.15*(j&1))+4000+j*3.7,i=Math.floor(X/6.4),d=X-i*6.4;
  return(y&3)==3||(y&3)==0?K:mul(TEINTESB[(i*5+j*3)%6],reflet(d,2.4)*a*.7)};
-SPSOL.technoC=(x,q,t)=>{const X=x-M.techno.pl*q+4002,i=Math.floor(X/6),d=X-i*6;return mul(TEINTESB[(i*5)%6],.5*clamp(t)*clamp((DB-t)*2)*reflet(d,2.4))};
+SPSOL.technoC=(x,q,t)=>{const X=x-M.techno.pl*q+4002,i=Math.floor(X/6),d=X-i*6;return mul(TEINTESB[(i*5)%6],.5*clamp(t)*reflet(d,2.4))};
 
 /* ========== Circulation : plot au J et signature lumineuse ; A et C : clignotants défilants, B : warning, un second appui les éteint ========== */
 const PERIODE=.75,ORANGEC=[1,.27,0]; // 80 clignotements par minute, comme une voiture
@@ -467,11 +474,11 @@ const MSG=['DANS LE BUENOO','PLOT LIFE','DEVINE'];
 // Anciens effets X, Y et Z de Tuning, mis de côté : les remettre dans eff suffit à les réactiver
 const RESERVE={X:{nom:'Traînées vertes',duree:DN,e:'des filets de lumière verts filent à toute allure, une vague balaie tout toutes les 1,5 s'},Y:{nom:'Nitro violet',duree:DN,e:'du feu néon violet jaillit des deux côtés vers le centre, toutes les 1,5 s'},Z:{nom:'Traînées mélangées',duree:DN,e:'comme X, toutes les couleurs à la fois'}};
 const AMB=[
-{id:'tuning',nom:'Tuning',moteur:'v8',d:'Le mode par défaut. Des flammes basses et calmes ; elles montent jusqu’en haut du dossier avec le VROUM, le pied devient bleu. Elles se couchent en virage et se tassent au frein. A et C remplacent les flammes par un mur de feu néon permanent ; le VROUM le fait alors monter jusqu’en haut.',eff:{A:{nom:'Feu rose',boucle:1,duree:DN,e:'mur de grosses flammes roses et violettes, lentes, en dôme. Il reste allumé ; un autre appui ramène les flammes orange'},C:{nom:'Feu bleu',boucle:1,duree:DN,e:'mur de flammes bleues fines et rapides, plus hautes sur les bords. Il reste allumé aussi'}},msg:MSG},
-{id:'gta',nom:'GTA 6',moteur:'sport',d:'Route au couchant : elle défile avec l’élan, tourne avec le fauteuil, s’arrête au frein. Chaque effet ajoute une étoile de recherche. À partir de deux étoiles, le ciel clignote bleu et rouge ; à partir de trois, le sol aussi. Retour à zéro étoile 30 s après le dernier effet. Au VROUM, les palmiers se balancent de plus en plus fort et la route accélère.',
+{id:'tuning',nom:'Tuning',moteur:'v8',d:'Le mode par défaut. Des flammes basses et calmes ; elles montent jusqu’en haut du dossier avec le VROUM, le pied devient bleu. Elles se couchent en virage et se tassent au frein. A et C remplacent les flammes par un mur de feu néon permanent ; le VROUM le fait alors monter jusqu’en haut, avec son propre son. Quand le micro entend de la musique, les flammes bondissent à chaque temps.',eff:{A:{nom:'Feu rose',boucle:1,duree:DN,e:'mur de grosses flammes roses et violettes, lentes, en dôme. Il reste allumé ; un autre appui ramène les flammes orange'},C:{nom:'Feu bleu',boucle:1,duree:DN,e:'mur de flammes bleues fines et rapides, plus hautes sur les bords. Il reste allumé aussi'}},msg:MSG},
+{id:'gta',nom:'GTA 6',moteur:'sport',d:'Route au couchant : elle défile avec l’élan, tourne avec le fauteuil, s’arrête au frein. Chaque effet ajoute une étoile de recherche. À partir de deux étoiles, le ciel clignote bleu et rouge ; à partir de trois, le sol aussi. Retour à zéro étoile 30 s après le dernier effet. Au VROUM, les palmiers se balancent de plus en plus fort et la route accélère. Quand le micro entend de la musique, le soleil gonfle et la route bondit à chaque temps.',
  eff:{A:{nom:'Hélico',duree:5,e:'projecteur, étoiles, gyrophares tournants au dossier et au sol'},C:{nom:'Braquage',duree:6.4,e:'alarme, le coffre explose, pluie de dollars sur rayons tournants, trois dollars géants pour finir'}},msg:MSG},
-{id:'plots',nom:'Les plots',moteur:'van',d:'Le plot divin : il irradie une aura dorée, dont les rayons vivent doucement. À chaque poussée, l’aura grandit et s’illumine ; il se penche en virage, et l’aura baisse au frein. Avec le bouton B seulement, le van bleu arrive ; maintenu plus de 1,6 s, il décolle en navette spatiale.',eff:{A:{nom:'Entrée',e:'le suivant de la bande arrive avec son action, prend la pose, puis son nom s’affiche. Une fois tout le monde passé, l’ordre est mélangé à chaque tour'},C:{nom:'Danse',boucle:1,duree:16,e:'toute la bande danse, quatre par quatre, une moitié allumée, l’autre en silhouette sur néon, en alternance au rythme de la musique, ou à 124 BPM sans musique. Un appui lance la danse, un autre l’arrête'}},msg:MSG},
-{id:'techno',nom:'Techno',moteur:'aucun',d:'Le seul mode calé sur le tempo. Il ne joue aucun son : le micro écoute la musique autour. Des barres de son bougent avec la musique, et ondulent doucement sans elle ; leurs couleurs glissent d’une teinte à l’autre. Le sol frappe à gauche puis à droite.',eff:{A:{nom:'Drop',temps:8,e:'montée sur quatre temps, puis explosion de rayons qui frappe à chaque temps'},B:{nom:'Strobe',temps:12,e:'des barres blanches sautent deux puis quatre fois par temps, noir, puis un éclair blanc plein écran sur chaque temps, trois par seconde au plus'},C:{nom:'Boule disco',duree:DB,e:'une boule à facettes roses, violettes, bleues et orange descend et tourne doucement ; ses reflets de couleur défilent plus vite quand la musique est rapide ou forte'}},msg:MSG},
+{id:'plots',nom:'Les plots',moteur:'van',d:'Le plot divin : il irradie une aura dorée, dont les rayons vivent doucement. À chaque poussée, l’aura grandit et s’illumine ; il se penche en virage, et l’aura baisse au frein. Avec le bouton B seulement, le van bleu arrive ; maintenu plus de 1,6 s, il décolle en navette spatiale. Quand le micro entend de la musique, l’aura bat au rythme.',eff:{A:{nom:'Entrée',e:'le suivant de la bande arrive avec son action, prend la pose, puis son nom s’affiche. Une fois tout le monde passé, l’ordre est mélangé à chaque tour'},C:{nom:'Danse',boucle:1,duree:16,e:'toute la bande danse, quatre par quatre, une moitié allumée, l’autre en silhouette sur néon, en alternance au rythme de la musique : le fauteuil se tait alors. Sans musique, il joue la sienne à 124 BPM, avec deux temps de silence sur seize pour écouter la pièce. Un appui lance la danse, un autre l’arrête'}},msg:MSG},
+{id:'techno',nom:'Techno',moteur:'aucun',d:'Le seul mode calé sur le tempo. Il ne joue aucun son, à part les messages : le micro écoute la musique autour. Des barres de son bougent avec la musique, un trait blanc marque leur dernier sommet ; elles ondulent doucement sans elle. Le sol bat à chaque temps. A, B et C tournent en boucle : un autre appui, ou un message, les arrête.',eff:{A:{nom:'Drop',boucle:1,temps:8,e:'montée sur quatre temps, puis explosion de rayons qui frappe à chaque temps'},B:{nom:'Strobe',boucle:1,temps:8,e:'des barres blanches sautent deux puis quatre fois par temps, noir, puis quatre temps d’éclairs blancs plein écran, deux par temps. Attention : clignotement rapide, jusqu’à six par seconde'},C:{nom:'Boule disco',boucle:1,duree:1,e:'une boule à facettes roses, violettes, bleues et orange descend et tourne doucement ; ses reflets de couleur défilent plus vite quand la musique est rapide ou forte'}},msg:MSG},
 {id:'circu',nom:'Circulation',moteur:'aucun',d:'Pour être vu et se faire comprendre. Un plot au J entre deux fines signatures rouges, comme les feux d’une voiture récente ; elles s’allument en s’ouvrant à l’arrivée dans le mode. Rouge à l’arrière des rubans, blanc à l’avant. Au frein, les feux s’épaississent et une barre stop s’allume en haut. Pas de VROUM dans ce mode.',eff:{A:{nom:'Clignotant gauche',boucle:1,e:'des chevrons orange défilent vers la gauche, le ruban gauche se remplit vers l’avant. Un autre appui l’éteint'},B:{nom:'Warning',boucle:1,e:'triangle rouge au centre, chevrons qui s’ouvrent des deux côtés, les deux rubans défilent ensemble. Un autre appui l’éteint'},C:{nom:'Clignotant droit',boucle:1,e:'des chevrons orange défilent vers la droite, le ruban droit se remplit vers l’avant. Un autre appui l’éteint'}},msg:MSG}];
 // Surf et Football, archivés le 25 décembre 2026 : pour les remettre, déplacer ces lignes dans AMB, avant Les plots
 const ARCHIVE=[
@@ -483,10 +490,15 @@ let cur=0;const A=()=>AMB[cur];
 // Dernière passe, à reprendre telle quelle en C++ : une LED sous 8/255 s'éteint (sinon ses couleurs s'arrondissent et virent),
 // et les jaunes sombres perdent du vert, sinon ils paraissent verts. Le seuil suit le réglage de luminosité
 const SEUIL=8/255,propre=c=>{const m=Math.max(c[0],c[1],c[2]);if(m<SEUIL*Math.min(1,S.bri))return K;if(c[0]<c[1]||c[1]<=c[2]||c[0]>.16)return c;const v=c[0]*(.4+.6*clamp((c[0]-SEUIL)/(.16-SEUIL)));return c[1]>v?[c[0],v,Math.min(c[2],v)]:c};
+// Allumage : les points du mode tombent un par un et s'empilent, un reflet passe, un trait de lumière remonte les deux rubans. s : secondes depuis l'allumage
+const DEM=2.9,demarre=s=>{for(let y=0;y<16;y++)for(let x=0;x<32;x++){const i=y*32+x,c=out.dos[i],reste=.3+(15-y)*.095+fract(Math.sin(x*12.99+y*78.23)*437.58)*.28-s;
+  if(reste>0){out.dos[i]=K;const h=y-Math.ceil(reste*42);if(h>=0)out.dos[h*32+x]=c}else if(c[0]+c[1]+c[2]>0){const d=Math.abs(x+y*.6-(s-2.15)*75);if(d<3)out.dos[i]=mix(c,[1,1,1],(1-d/3)*.7)}}
+ for(const l of[out.g,out.d])for(let i=0;i<30;i++){const d=(s-.3)*24-i,k=d<0?0:Math.exp(-d/5),r=s<1.5?0:Math.min(1,(s-1.5)/.6);l[i]=add(mul(l[i],r),mul([1,70/255,0],k)).map(v=>Math.min(1,v))}};
 const out={g:Array(30).fill(K),d:Array(30).fill(K),dos:Array(512).fill(K)};
-function rendu(){const k=A().id,t=S.t-S.spT,sec=S.ev=='secousse'?Math.max(0,1-(S.t-S.evT)*3):0;let sum=0;const met=(l,i,c)=>{l[i]=c;sum+=c[0]+c[1]+c[2]};
+function rendu(){const k=A().id,t=S.t-S.spT,sec=S.ev=='secousse'?Math.max(0,1-(S.t-S.evT)*3):0;const met=(l,i,c)=>{l[i]=c};
  for(let y=0;y<16;y++)for(let x=0;x<32;x++){let c=K;if(S.on){if(S.msg!==null)c=text(plain(S.msg),x,y,Math.floor((S.t-S.msgT)*22)-32)?[1,.75,.2]:K;else{const Y=sec?Math.min(15,y+Math.round(sec*2)):y;c=DOS[k](x,Y);if(k=='tuning'&&S.fond&&S.sp!=S.fond)c=SPDOS[k+S.fond](x,Y,9,c);if(S.sp)c=SPDOS[k+S.sp](x,Y,t,c)}}met(out.dos,y*32+x,c)}
  for(let x=0;x<30;x++)for(const q of[-1,1]){let c=K;if(S.on){c=SOL[k](x,q);if(k=='tuning'&&S.fond&&S.sp!=S.fond)c=SPSOL[k+S.fond](x,q,9,c);if(S.sp)c=SPSOL[k+S.sp](x,q,t,c)}met(q<0?out.g:out.d,x,c)}
+ if(S.on&&S.t-S.dem<DEM)demarre(S.t-S.dem);let sum=0;for(const k in out)for(const c of out[k])sum+=c[0]+c[1]+c[2];
  const led=sum*.02*S.bri;S.att=led>1.5?1.5/led:1;const s=S.att*S.bri;for(const k in out)for(let i=0;i<out[k].length;i++)out[k][i]=propre(mul(out[k][i],s));S.demande=.5+led;S.amps=.5+Math.min(led,1.5)}
 
 /* ---------- Mesure des flashs ----------
